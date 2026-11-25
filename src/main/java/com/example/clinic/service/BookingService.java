@@ -137,11 +137,20 @@ public class BookingService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ExamSessionResponse> doctorSessions(LocalDate date, Pageable pageable) {
+    public Page<ExamSessionResponse> doctorSessions(LocalDate date, LocalDate from, LocalDate to, Pageable pageable) {
+        if ((from != null) != (to != null)) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Both 'from' and 'to' dates must be provided together");
+        }
+        if (from != null && to.isBefore(from)) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "'to' date must not be before 'from' date");
+        }
+
         Long doctorId = Access.userId();
         Page<ExamSession> page;
         if (date != null) {
             page = examSessionRepository.findByDoctorIdAndExamDateOrderByShiftAsc(doctorId, date, pageable);
+        } else if (from != null) {
+            page = examSessionRepository.findByDoctorIdAndExamDateBetweenOrderByExamDateAscShiftAsc(doctorId, from, to, pageable);
         } else {
             page = examSessionRepository.findByDoctorIdOrderByExamDateDescShiftAsc(doctorId, pageable);
         }

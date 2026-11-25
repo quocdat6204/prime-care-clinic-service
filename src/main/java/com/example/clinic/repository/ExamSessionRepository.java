@@ -33,6 +33,9 @@ public interface ExamSessionRepository extends JpaRepository<ExamSession, Long>,
 
     Page<ExamSession> findByDoctorIdAndExamDateOrderByShiftAsc(Long doctorId, LocalDate date, Pageable pageable);
 
+    Page<ExamSession> findByDoctorIdAndExamDateBetweenOrderByExamDateAscShiftAsc(
+            Long doctorId, LocalDate from, LocalDate to, Pageable pageable);
+
     Page<ExamSession> findByDoctorIdOrderByExamDateDescShiftAsc(Long doctorId, Pageable pageable);
 
     List<ExamSession> findByExamDateBetween(LocalDate from, LocalDate to);

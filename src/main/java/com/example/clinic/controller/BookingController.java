@@ -75,9 +75,12 @@ public class BookingController {
 
 
     /**
-     * Lấy danh sách ca khám của bác sĩ hiện tại (truyền date để lọc theo ngày; không truyền thì lấy tất cả phân trang).
+     * Lấy danh sách ca khám của bác sĩ hiện tại (truyền date để lọc theo 1 ngày, hoặc from & to để lọc theo khoảng ngày;
+     * không truyền thì lấy tất cả phân trang).
      *
-     * @param date ngày khám (tùy chọn)
+     * @param date ngày khám cụ thể (tùy chọn)
+     * @param from ngày bắt đầu khoảng lọc (tùy chọn, dùng kèm to)
+     * @param to ngày kết thúc khoảng lọc (tùy chọn, dùng kèm from)
      * @param pageable thông tin phân trang
      * @return trang danh sách ca khám của bác sĩ
      */
@@ -85,9 +88,11 @@ public class BookingController {
     @PreAuthorize("hasRole('DOCTOR')")
     public ApiResponse<Page<ExamSessionResponse>> mySessions(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @PageableDefault(size = 20) Pageable pageable) {
         return ApiResponse.<Page<ExamSessionResponse>>builder()
-                .result(bookingService.doctorSessions(date, pageable))
+                .result(bookingService.doctorSessions(date, from, to, pageable))
                 .build();
     }
 
