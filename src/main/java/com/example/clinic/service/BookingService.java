@@ -7,6 +7,7 @@ import com.example.clinic.dto.request.CreateSessionRequest;
 import com.example.clinic.dto.request.PaymentConfirmedRequest;
 import com.example.clinic.dto.request.WalkInAppointmentRequest;
 import com.example.clinic.dto.response.ApiResponse;
+import com.example.clinic.dto.response.XrayAppointmentResponse;
 import com.example.clinic.dto.response.AppointmentDetailResponse;
 import com.example.clinic.dto.response.AppointmentPaymentCheckResponse;
 import com.example.clinic.dto.response.AppointmentResponse;
@@ -712,6 +713,17 @@ public class BookingService {
         Access.require(Access.hasRole("ADMIN")
                 || appointment.getPatientId().equals(Access.userId())
                 || (Access.hasRole("DOCTOR") && session.getDoctorId().equals(Access.userId())));
+    }
+
+    @Transactional(readOnly = true)
+    public List<XrayAppointmentResponse> getPatientXrayAppointments(Long patientId) {
+        Access.require(Access.hasRole("DOCTOR"));
+        List<AppointmentResponse> appointments = appointmentRepository
+                .findByPatientIdOrderByCreatedAtDesc(patientId).stream()
+                .map(clinicMapper::toAppointmentResponse).toList();
+        enrichSessions(appointments);
+        return appointments.stream().map(a -> new XrayAppointmentResponse(
+                a.getId(), a.getDoctorId(), a.getDoctorName(), a.getExamDate(), a.getStatus())).toList();
     }
 }
 

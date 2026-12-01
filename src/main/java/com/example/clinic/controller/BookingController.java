@@ -4,6 +4,7 @@ import com.example.clinic.dto.request.BookAppointmentRequest;
 import com.example.clinic.dto.request.CreateSessionRequest;
 import com.example.clinic.dto.request.WalkInAppointmentRequest;
 import com.example.clinic.dto.response.ApiResponse;
+import com.example.clinic.dto.response.XrayAppointmentResponse;
 import com.example.clinic.dto.response.AppointmentDetailResponse;
 import com.example.clinic.dto.response.AppointmentResponse;
 import com.example.clinic.dto.response.ExamSessionResponse;
@@ -267,5 +268,12 @@ public class BookingController {
         return ApiResponse.<Long>builder()
                 .result(bookingService.reconcileCashInvoice(id))
                 .build();
+    }
+
+    @GetMapping("/patients/{patientId}/xray-appointments")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ApiResponse<List<XrayAppointmentResponse>> getPatientXrayAppointments(@PathVariable Long patientId) {
+        return ApiResponse.<List<XrayAppointmentResponse>>builder()
+                .result(bookingService.getPatientXrayAppointments(patientId)).build();
     }
 }
