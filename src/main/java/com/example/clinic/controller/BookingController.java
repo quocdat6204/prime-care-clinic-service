@@ -271,7 +271,7 @@ public class BookingController {
     }
 
     @GetMapping("/patients/{patientId}/xray-appointments")
-    @PreAuthorize("hasRole('DOCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','DOCTOR')")
     public ApiResponse<List<XrayAppointmentResponse>> getPatientXrayAppointments(@PathVariable Long patientId) {
         return ApiResponse.<List<XrayAppointmentResponse>>builder()
                 .result(bookingService.getPatientXrayAppointments(patientId)).build();

@@ -717,7 +717,8 @@ public class BookingService {
 
     @Transactional(readOnly = true)
     public List<XrayAppointmentResponse> getPatientXrayAppointments(Long patientId) {
-        Access.require(Access.hasRole("DOCTOR"));
+        // Bác sĩ (tab phim) và admin (tab Lịch sử X-quang, chỉ xem) đều cần danh sách lịch khám của bệnh nhân
+        Access.require(Access.hasRole("DOCTOR") || Access.hasRole("ADMIN"));
         List<AppointmentResponse> appointments = appointmentRepository
                 .findByPatientIdOrderByCreatedAtDesc(patientId).stream()
                 .map(clinicMapper::toAppointmentResponse).toList();
